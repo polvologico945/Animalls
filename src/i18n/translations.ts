@@ -99,9 +99,130 @@ export interface TranslationStrings {
     developerNote: string;
     sourcesHeading: string;
     sourcesBody: string;
+    familiesPolicyHeading: string;
+    familiesPolicyBody: string;
     profileSectionHeading: string;
     editProfileButton: string;
     closeButton: string;
+  };
+  nav: {
+    catalog: string;
+    games: string;
+  };
+  games: {
+    sectionTitle: string;
+    sectionSubtitle: string;
+    playNow: string;
+    backToHub: string;
+    restart: string;
+    tryAgain: string;
+    muteSound: string;
+    enableSound: string;
+    tabs: {
+      hub: string;
+      memory: string;
+      game2048: string;
+      viva: string;
+    };
+    memory: {
+      title: string;
+      subtitle: string;
+      cardMeta: (maxLevel: number) => string;
+      cardDescription: string;
+      levelLabel: string;
+      maxTierNote: string;
+      pairsFound: string;
+      chancesLeft: string;
+      movesLabel: string;
+      stageShort: (stage: number) => string;
+      winTitle: (level: number) => string;
+      winNextBody: (addedPairs: number, nextCards: number) => string;
+      winMaxBody: (cards: number) => string;
+      lossTitle: string;
+      lossBody: string;
+      nextLevelButton: (addedPairs: number) => string;
+      playMaxAgainButton: string;
+      hiddenCardLabel: (index: number) => string;
+      rewardExtraChancesBtn: string;
+      rewardReviveBtn: string;
+    };
+    game2048: {
+      subtitle: string;
+      cardMeta: (bestScore: number) => string;
+      cardDescription: string;
+      score: string;
+      best: string;
+      undo: string;
+      winTitle: string;
+      winBody: string;
+      keepPlaying: string;
+      gameOverTitle: string;
+      gameOverScore: (score: number) => string;
+      controlsHint: string;
+      moveUp: string;
+      moveDown: string;
+      moveLeft: string;
+      moveRight: string;
+      rewardExtraMoveBtn: string;
+      rewardGrantedNotice: string;
+    };
+    viva: {
+      title: string;
+      eyebrow: string;
+      kicker: string;
+      cardMeta: (bestSeeds: number) => string;
+      cardDescription: string;
+      introTitle: string;
+      introBody: string;
+      startButton: string;
+      tinyCopy: string;
+      missionLabel: (round: number) => string;
+      chooseAction: string;
+      yourCare: string;
+      planet: string;
+      people: string;
+      resources: string;
+      bestKicker: string;
+      learnKicker: string;
+      nextMission: string;
+      seeMyCity: string;
+      missionComplete: string;
+      seedsOfTomorrow: string;
+      shareButton: string;
+      playAgain: string;
+      shareSuccess: string;
+      shareFallback: string;
+      footerTagline: string;
+    };
+  };
+  ads: {
+    adLabel: string;
+    adBadge: string;
+    closeAd: string;
+    closeIn: (seconds: number) => string;
+    familySafeLabel: string;
+    familiesRatingBadge: string;
+    miniBannerLabel: string;
+    demoSlotNotice: string;
+    reasons: {
+      animals_viewed: string;
+      browse_time: string;
+      loss_2048: string;
+      loss_memory: string;
+    };
+    rewarded: {
+      dialogTitle: string;
+      badge: string;
+      cancelEarly: string;
+      cancelShort: string;
+      readyLabel: string;
+      secondsRemaining: (seconds: number) => string;
+      memoryGrantLabel: string;
+      game2048GrantLabel: string;
+      claimButton: (rewardLabel: string) => string;
+      waitingButton: (seconds: number) => string;
+      optionalNote: string;
+    };
   };
   conservation: Record<ConservationCode, string>;
   biomes: Record<BiomeId, string>;
@@ -222,9 +343,138 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
       sourcesHeading: 'Fontes e Catalogação',
       sourcesBody:
         'Os registros taxonômicos, descrições e referências de espécies são cuidadosamente revisados e integrados à Wikipédia em Português, Inglês e Espanhol.',
+      familiesPolicyHeading: 'Política para Famílias (Google Play)',
+      familiesPolicyBody:
+        'Os espaços publicitários seguem a Política para Famílias do Google Play: classificação máxima G (Livre para todas as idades), anúncios não personalizados e intervalo mínimo de 75 segundos entre anúncios em tela cheia.',
       profileSectionHeading: 'Seu Perfil de Explorador',
       editProfileButton: 'Editar perfil e idioma',
       closeButton: 'Fechar',
+    },
+    nav: {
+      catalog: 'Catálogo',
+      games: 'Jogos',
+    },
+    games: {
+      sectionTitle: 'Jogos do Animalls',
+      sectionSubtitle:
+        'Divirta-se e exercite a memória, a lógica e o cuidado com o planeta em qualquer tela.',
+      playNow: 'Jogar agora',
+      backToHub: 'Voltar aos jogos',
+      restart: 'Reiniciar',
+      tryAgain: 'Tentar novamente',
+      muteSound: 'Desativar sons',
+      enableSound: 'Ativar sons',
+      tabs: {
+        hub: 'Todos os Jogos',
+        memory: 'Jogo da Memória',
+        game2048: '2048',
+        viva: 'Viva o Amanhã',
+      },
+      memory: {
+        title: 'Jogo da Memória Animal',
+        subtitle: 'Começa com 6 cartas e sobe em pares: +2, +3, +4, +4, +8 (máx. 48)',
+        cardMeta: (maxLevel) => `Fase máxima desbloqueada: ${maxLevel} · 6 a 48 cartas`,
+        cardDescription:
+          'Encontre pares de bichos do nosso catálogo. A cada vitória o desafio cresce (+2, +3, +4, +4, +8 pares) até estabilizar no tabuleiro máximo.',
+        levelLabel: 'Fase',
+        maxTierNote: 'Máximo',
+        pairsFound: 'Pares',
+        chancesLeft: 'Chances',
+        movesLabel: 'Jogadas',
+        stageShort: (stage) => `F${stage}`,
+        winTitle: (level) => `Fase ${level} concluída!`,
+        winNextBody: (addedPairs, nextCards) =>
+          `Mandou bem! Na próxima fase entram +${addedPairs} pares (${nextCards} cartas no tabuleiro).`,
+        winMaxBody: (cards) =>
+          `Incrível! Você dominou o tabuleiro máximo de ${cards} cartas (limite +8 pares).`,
+        lossTitle: 'Suas chances acabaram nesta rodada',
+        lossBody: 'Não desanime! Embaralhe novamente e tente memorizar onde cada bichinho está.',
+        nextLevelButton: (addedPairs) => `Próxima fase (+${addedPairs} pares)`,
+        playMaxAgainButton: 'Jogar fase máxima novamente',
+        hiddenCardLabel: (index) => `Carta fechada ${index}`,
+        rewardExtraChancesBtn: '+2 chances (Anúncio)',
+        rewardReviveBtn: 'Assistir anúncio (+2 chances)',
+      },
+      game2048: {
+        subtitle: 'Deslize e combine peças até alcançar 2048',
+        cardMeta: (bestScore) => `Recorde atual: ${bestScore} pontos · 4×4`,
+        cardDescription:
+          'Junte peças iguais para evoluir da formiga até a Amazônia 2048. Jogue deslizando o dedo no celular ou pelas setas do teclado.',
+        score: 'Pontos',
+        best: 'Recorde',
+        undo: 'Desfazer',
+        winTitle: 'Você chegou a 2048!',
+        winBody: 'Parabéns! Você pode continuar jogando para bater um recorde ainda maior.',
+        keepPlaying: 'Continuar jogando',
+        gameOverTitle: 'Fim de jogo',
+        gameOverScore: (score) => `Sem movimentos disponíveis. Pontuação final: ${score}`,
+        controlsHint: 'Deslize no tabuleiro, use as setas / WASD ou toque nos botões abaixo.',
+        moveUp: 'Mover para cima',
+        moveDown: 'Mover para baixo',
+        moveLeft: 'Mover para a esquerda',
+        moveRight: 'Mover para a direita',
+        rewardExtraMoveBtn: '1 jogada extra / desfazer (Anúncio)',
+        rewardGrantedNotice: 'Recompensa aplicada! Você ganhou 1 jogada extra.',
+      },
+      viva: {
+        title: 'Viva — O Jogo do Amanhã',
+        eyebrow: 'ESG PARA PEQUENOS FUTUROS',
+        kicker: 'Um jogo de 1 minuto',
+        cardMeta: (bestSeeds) => `Recorde: ${bestSeeds} sementes de futuro · 4 missões`,
+        cardDescription:
+          'Faça escolhas gentis para cuidar do planeta, das pessoas e dos recursos da cidade enquanto sua árvore floresce.',
+        introTitle: 'Uma cidade cresce com você.',
+        introBody:
+          'Faça escolhas para deixar este cantinho do mundo mais leve, justo e vivo.',
+        startButton: 'Começar a cuidar',
+        tinyCopy: '4 pequenas missões · sem respostas assustadoras',
+        missionLabel: (round) => `MISSÃO ${String(round).padStart(2, '0')}`,
+        chooseAction: 'Escolha uma ação',
+        yourCare: 'Seu cuidado',
+        planet: 'planeta',
+        people: 'pessoas',
+        resources: 'recursos',
+        bestKicker: 'ESCOLHA QUE FLORESCE',
+        learnKicker: 'TODA ESCOLHA ENSINA',
+        nextMission: 'Próxima missão',
+        seeMyCity: 'Ver minha cidade',
+        missionComplete: 'MISSÃO CUMPRIDA',
+        seedsOfTomorrow: 'sementes de futuro',
+        shareButton: 'Compartilhar resultado',
+        playAgain: 'Jogar de novo',
+        shareSuccess: 'Pronto! Resultado copiado ou pronto para compartilhar.',
+        shareFallback: 'Copie o endereço desta página para compartilhar seu resultado.',
+        footerTagline: 'escolhas pequenas, futuros enormes',
+      },
+    },
+    ads: {
+      adLabel: 'Espaço publicitário',
+      adBadge: 'Anúncio',
+      closeAd: 'Fechar anúncio',
+      closeIn: (seconds) => `Fechar em ${seconds}s`,
+      familySafeLabel: 'Anúncio seguro para todas as idades',
+      familiesRatingBadge: 'Classificação G (Livre) · Política para Famílias',
+      miniBannerLabel: 'Mini anúncio rotativo',
+      demoSlotNotice: 'Espaço pronto para integração AdMob na Play Store.',
+      reasons: {
+        animals_viewed: 'Exibido após explorar 5 animais',
+        browse_time: 'Pausa após 4 minutos de navegação',
+        loss_2048: 'Intervalo após partida do 2048',
+        loss_memory: 'Intervalo após 2 tentativas na Memória',
+      },
+      rewarded: {
+        dialogTitle: 'Anúncio recompensado opcional',
+        badge: 'Recompensa',
+        cancelEarly: 'Cancelar sem recompensa',
+        cancelShort: 'Cancelar',
+        readyLabel: 'Pronto para resgatar!',
+        secondsRemaining: (seconds) => `Faltam ${seconds}s`,
+        memoryGrantLabel: '+2 chances no Jogo da Memória',
+        game2048GrantLabel: '1 jogada extra / desfazer no 2048',
+        claimButton: (rewardLabel) => `Resgatar: ${rewardLabel}`,
+        waitingButton: (seconds) => `Aguarde ${seconds}s para resgatar`,
+        optionalNote: 'Opcional · zera o cooldown',
+      },
     },
     conservation: {
       LC: 'Pouco Preocupante (LC)',
@@ -358,9 +608,138 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
       sourcesHeading: 'Catalog & References',
       sourcesBody:
         'Taxonomic profiles, natural habitats, and species summaries are carefully curated and referenced against Wikipedia in Portuguese, English, and Spanish.',
+      familiesPolicyHeading: 'Google Play Families Policy',
+      familiesPolicyBody:
+        'Ad placements comply with Google Play Families Policy: max content rating G (General Audiences), non-personalized ads only, and a minimum 75-second cooldown between full-screen ads.',
       profileSectionHeading: 'Your Explorer Profile',
       editProfileButton: 'Edit profile & language',
       closeButton: 'Close',
+    },
+    nav: {
+      catalog: 'Catalog',
+      games: 'Games',
+    },
+    games: {
+      sectionTitle: 'Animalls Games',
+      sectionSubtitle:
+        'Play memory, logic, and sustainability games designed for every screen size.',
+      playNow: 'Play now',
+      backToHub: 'Back to games',
+      restart: 'Restart',
+      tryAgain: 'Try again',
+      muteSound: 'Mute sounds',
+      enableSound: 'Enable sounds',
+      tabs: {
+        hub: 'All Games',
+        memory: 'Memory Game',
+        game2048: '2048',
+        viva: 'Viva Tomorrow',
+      },
+      memory: {
+        title: 'Animal Memory Game',
+        subtitle: 'Starts at 6 cards and grows in pairs: +2, +3, +4, +4, +8 (max 48)',
+        cardMeta: (maxLevel) => `Highest stage unlocked: ${maxLevel} · 6 to 48 cards`,
+        cardDescription:
+          'Match animal pairs from our wildlife encyclopedia. Each win scales the board (+2, +3, +4, +4, +8 pairs) up to the max 48-card cap.',
+        levelLabel: 'Stage',
+        maxTierNote: 'Max',
+        pairsFound: 'Pairs',
+        chancesLeft: 'Chances',
+        movesLabel: 'Moves',
+        stageShort: (stage) => `S${stage}`,
+        winTitle: (level) => `Stage ${level} cleared!`,
+        winNextBody: (addedPairs, nextCards) =>
+          `Great memory! Next stage adds +${addedPairs} pairs (${nextCards} cards total).`,
+        winMaxBody: (cards) =>
+          `Amazing! You mastered the maximum ${cards}-card board (+8 pair cap).`,
+        lossTitle: 'Out of chances this round',
+        lossBody: 'Keep going! Shuffle a fresh board and match every animal pair.',
+        nextLevelButton: (addedPairs) => `Next stage (+${addedPairs} pairs)`,
+        playMaxAgainButton: 'Play max stage again',
+        hiddenCardLabel: (index) => `Hidden card ${index}`,
+        rewardExtraChancesBtn: '+2 chances (Ad)',
+        rewardReviveBtn: 'Watch ad (+2 chances)',
+      },
+      game2048: {
+        subtitle: 'Slide and merge wildlife tiles up to 2048',
+        cardMeta: (bestScore) => `Best score: ${bestScore} pts · 4×4`,
+        cardDescription:
+          'Combine matching numbers to evolve tiles all the way to 2048. Swipe on touchscreens or use arrow keys / WASD.',
+        score: 'Score',
+        best: 'Best',
+        undo: 'Undo',
+        winTitle: 'You reached 2048!',
+        winBody: 'Awesome work! Keep playing to climb even higher.',
+        keepPlaying: 'Keep playing',
+        gameOverTitle: 'Game Over',
+        gameOverScore: (score) => `No valid moves left. Final score: ${score}`,
+        controlsHint: 'Swipe on the board, use Arrow keys / WASD, or tap the buttons below.',
+        moveUp: 'Move up',
+        moveDown: 'Move down',
+        moveLeft: 'Move left',
+        moveRight: 'Move right',
+        rewardExtraMoveBtn: '1 extra move / undo (Ad)',
+        rewardGrantedNotice: 'Reward claimed! You received 1 extra move.',
+      },
+      viva: {
+        title: 'Viva — Game of Tomorrow',
+        eyebrow: 'ESG FOR BRIGHT FUTURES',
+        kicker: 'A 1-minute game',
+        cardMeta: (bestSeeds) => `Best: ${bestSeeds} seeds of tomorrow · 4 missions`,
+        cardDescription:
+          'Make thoughtful everyday choices to care for the planet, people, and shared resources while your city blossoms.',
+        introTitle: 'A city grows with you.',
+        introBody:
+          'Make choices that leave this corner of the world lighter, fairer, and full of life.',
+        startButton: 'Start caring',
+        tinyCopy: '4 gentle missions · no scary answers',
+        missionLabel: (round) => `MISSION ${String(round).padStart(2, '0')}`,
+        chooseAction: 'Choose an action',
+        yourCare: 'Your care',
+        planet: 'planet',
+        people: 'people',
+        resources: 'resources',
+        bestKicker: 'A CHOICE THAT BLOOMS',
+        learnKicker: 'EVERY CHOICE TEACHES',
+        nextMission: 'Next mission',
+        seeMyCity: 'See my city',
+        missionComplete: 'MISSION COMPLETE',
+        seedsOfTomorrow: 'seeds of tomorrow',
+        shareButton: 'Share result',
+        playAgain: 'Play again',
+        shareSuccess: 'Ready! Your result is copied or ready to share.',
+        shareFallback: 'Copy this page URL to share your score.',
+        footerTagline: 'small choices, huge tomorrows',
+      },
+    },
+    ads: {
+      adLabel: 'Sponsored advertisement',
+      adBadge: 'Ad',
+      closeAd: 'Close ad',
+      closeIn: (seconds) => `Close in ${seconds}s`,
+      familySafeLabel: 'Family-safe ad for all ages',
+      familiesRatingBadge: 'Rated G (General) · Google Play Families',
+      miniBannerLabel: 'Rotating mini ad banner',
+      demoSlotNotice: 'AdMob-ready placeholder slot for Google Play release.',
+      reasons: {
+        animals_viewed: 'Shown after exploring 5 animals',
+        browse_time: 'Break after 4 minutes of browsing',
+        loss_2048: 'Intermission after a 2048 round',
+        loss_memory: 'Intermission after 2 Memory attempts',
+      },
+      rewarded: {
+        dialogTitle: 'Optional rewarded ad',
+        badge: 'Reward',
+        cancelEarly: 'Cancel without reward',
+        cancelShort: 'Cancel',
+        readyLabel: 'Ready to claim!',
+        secondsRemaining: (seconds) => `${seconds}s left`,
+        memoryGrantLabel: '+2 chances in Memory Game',
+        game2048GrantLabel: '1 extra move / undo in 2048',
+        claimButton: (rewardLabel) => `Claim: ${rewardLabel}`,
+        waitingButton: (seconds) => `Wait ${seconds}s to claim`,
+        optionalNote: 'Optional · resets cooldown',
+      },
     },
     conservation: {
       LC: 'Least Concern (LC)',
@@ -494,9 +873,138 @@ export const TRANSLATIONS: Record<Language, TranslationStrings> = {
       sourcesHeading: 'Fuentes y Catalogación',
       sourcesBody:
         'Los datos taxonómicos, hábitats y descripciones están cuidadosamente catalogados y referenciados en Wikipedia en portugués, inglés y español.',
+      familiesPolicyHeading: 'Política para Familias (Google Play)',
+      familiesPolicyBody:
+        'Los espacios publicitarios cumplen la Política para Familias de Google Play: clasificación máxima G (para todo público), anuncios no personalizados y un descanso mínimo de 75 segundos entre anuncios de pantalla completa.',
       profileSectionHeading: 'Tu Perfil de Explorador',
       editProfileButton: 'Editar perfil e idioma',
       closeButton: 'Cerrar',
+    },
+    nav: {
+      catalog: 'Catálogo',
+      games: 'Juegos',
+    },
+    games: {
+      sectionTitle: 'Juegos de Animalls',
+      sectionSubtitle:
+        'Diviértete entrenando memoria, lógica y cuidado del planeta en cualquier pantalla.',
+      playNow: 'Jugar ahora',
+      backToHub: 'Volver a juegos',
+      restart: 'Reiniciar',
+      tryAgain: 'Intentar de nuevo',
+      muteSound: 'Silenciar sonidos',
+      enableSound: 'Activar sonidos',
+      tabs: {
+        hub: 'Todos los Juegos',
+        memory: 'Memoria',
+        game2048: '2048',
+        viva: 'Viva el Mañana',
+      },
+      memory: {
+        title: 'Juego de Memoria Animal',
+        subtitle: 'Empieza con 6 cartas y sube en pares: +2, +3, +4, +4, +8 (máx. 48)',
+        cardMeta: (maxLevel) => `Fase máxima desbloqueada: ${maxLevel} · 6 a 48 cartas`,
+        cardDescription:
+          'Encuentra parejas de animales del catálogo. Con cada victoria aumenta en +2, +3, +4, +4 y +8 pares hasta el límite de 48 cartas.',
+        levelLabel: 'Fase',
+        maxTierNote: 'Máximo',
+        pairsFound: 'Pares',
+        chancesLeft: 'Intentos',
+        movesLabel: 'Jugadas',
+        stageShort: (stage) => `F${stage}`,
+        winTitle: (level) => `¡Fase ${level} completada!`,
+        winNextBody: (addedPairs, nextCards) =>
+          `¡Excelente! La siguiente fase suma +${addedPairs} pares (${nextCards} cartas).`,
+        winMaxBody: (cards) =>
+          `¡Increíble! Dominaste el tablero máximo de ${cards} cartas (límite +8 pares).`,
+        lossTitle: 'Se acabaron los intentos en esta ronda',
+        lossBody: '¡Inténtalo de nuevo! Mezcla las cartas y encuentra cada pareja.',
+        nextLevelButton: (addedPairs) => `Siguiente fase (+${addedPairs} pares)`,
+        playMaxAgainButton: 'Jugar fase máxima otra vez',
+        hiddenCardLabel: (index) => `Carta oculta ${index}`,
+        rewardExtraChancesBtn: '+2 intentos (Anuncio)',
+        rewardReviveBtn: 'Ver anuncio (+2 intentos)',
+      },
+      game2048: {
+        subtitle: 'Desliza y combina fichas hasta llegar a 2048',
+        cardMeta: (bestScore) => `Mejor puntaje: ${bestScore} pts · 4×4`,
+        cardDescription:
+          'Une fichas iguales para avanzar hasta 2048. Desliza con el dedo en celular o usa las flechas del teclado.',
+        score: 'Puntos',
+        best: 'Récord',
+        undo: 'Deshacer',
+        winTitle: '¡Llegaste a 2048!',
+        winBody: '¡Felicidades! Puedes seguir jugando para superar tu récord.',
+        keepPlaying: 'Seguir jugando',
+        gameOverTitle: 'Fin del juego',
+        gameOverScore: (score) => `Sin movimientos posibles. Puntaje final: ${score}`,
+        controlsHint: 'Desliza en el tablero, usa las flechas / WASD o los botones de abajo.',
+        moveUp: 'Mover arriba',
+        moveDown: 'Mover abajo',
+        moveLeft: 'Mover izquierda',
+        moveRight: 'Mover derecha',
+        rewardExtraMoveBtn: '1 jugada extra / deshacer (Anuncio)',
+        rewardGrantedNotice: '¡Recompensa aplicada! Ganaste 1 jugada extra.',
+      },
+      viva: {
+        title: 'Viva — El Juego del Mañana',
+        eyebrow: 'ESG PARA PEQUEÑOS FUTUROS',
+        kicker: 'Un juego de 1 minuto',
+        cardMeta: (bestSeeds) => `Récord: ${bestSeeds} semillas de futuro · 4 misiones`,
+        cardDescription:
+          'Toma decisiones amables para cuidar el planeta, las personas y los recursos mientras tu ciudad florece.',
+        introTitle: 'Una ciudad crece contigo.',
+        introBody:
+          'Toma decisiones para dejar este rincón del mundo más ligero, justo y lleno de vida.',
+        startButton: 'Empezar a cuidar',
+        tinyCopy: '4 pequeñas misiones · sin respuestas que asusten',
+        missionLabel: (round) => `MISIÓN ${String(round).padStart(2, '0')}`,
+        chooseAction: 'Elige una acción',
+        yourCare: 'Tu cuidado',
+        planet: 'planeta',
+        people: 'personas',
+        resources: 'recursos',
+        bestKicker: 'ELECCIÓN QUE FLORECE',
+        learnKicker: 'CADA ELECCIÓN ENSEÑA',
+        nextMission: 'Siguiente misión',
+        seeMyCity: 'Ver mi ciudad',
+        missionComplete: 'MISIÓN CUMPLIDA',
+        seedsOfTomorrow: 'semillas de futuro',
+        shareButton: 'Compartir resultado',
+        playAgain: 'Jugar de nuevo',
+        shareSuccess: '¡Listo! Resultado copiado o listo para compartir.',
+        shareFallback: 'Copia el enlace de esta página para compartir tu resultado.',
+        footerTagline: 'pequeñas decisiones, grandes mañanas',
+      },
+    },
+    ads: {
+      adLabel: 'Espacio publicitario',
+      adBadge: 'Anuncio',
+      closeAd: 'Cerrar anuncio',
+      closeIn: (seconds) => `Cerrar en ${seconds}s`,
+      familySafeLabel: 'Anuncio seguro para todas las edades',
+      familiesRatingBadge: 'Clasificación G (Todo público) · Familias',
+      miniBannerLabel: 'Mini anuncio rotativo',
+      demoSlotNotice: 'Espacio listo para integrar AdMob en Google Play.',
+      reasons: {
+        animals_viewed: 'Mostrado tras explorar 5 animales',
+        browse_time: 'Pausa tras 4 minutos de navegación',
+        loss_2048: 'Pausa tras una partida de 2048',
+        loss_memory: 'Pausa tras 2 intentos en Memoria',
+      },
+      rewarded: {
+        dialogTitle: 'Anuncio recompensado opcional',
+        badge: 'Recompensa',
+        cancelEarly: 'Cancelar sin recompensa',
+        cancelShort: 'Cancelar',
+        readyLabel: '¡Listo para reclamar!',
+        secondsRemaining: (seconds) => `Faltan ${seconds}s`,
+        memoryGrantLabel: '+2 intentos en Memoria',
+        game2048GrantLabel: '1 jugada extra / deshacer en 2048',
+        claimButton: (rewardLabel) => `Reclamar: ${rewardLabel}`,
+        waitingButton: (seconds) => `Espera ${seconds}s para reclamar`,
+        optionalNote: 'Opcional · reinicia espera',
+      },
     },
     conservation: {
       LC: 'Preocupación Menor (LC)',

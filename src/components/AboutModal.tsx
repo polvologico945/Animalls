@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { BookOpen, Edit3, User, X } from 'lucide-react';
+import { BookOpen, Edit3, ShieldCheck, User, X } from 'lucide-react';
 import type { Language, UserProfile } from '../types';
 import { TRANSLATIONS } from '../i18n/translations';
 import { MASCOT_MONKEY_IMAGE } from '../utils/mediaAssets';
@@ -90,6 +90,19 @@ export const AboutModal: React.FC<AboutModalProps> = ({
               </h3>
               <p className="mt-1 text-xs leading-relaxed text-[#456863]">
                 {t.about.sourcesBody}
+              </p>
+            </div>
+          </section>
+
+          {/* Google Play Families Policy */}
+          <section className="flex items-start gap-3">
+            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#047857]" aria-hidden="true" />
+            <div>
+              <h3 className="font-display text-sm font-bold text-[#0B2A26]">
+                {t.about.familiesPolicyHeading}
+              </h3>
+              <p className="mt-1 text-xs leading-relaxed text-[#456863]">
+                {t.about.familiesPolicyBody}
               </p>
             </div>
           </section>

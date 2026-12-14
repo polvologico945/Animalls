@@ -1,6 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  BookOpen,
   ChevronRight,
+  Gamepad2,
   Heart,
   Info,
   Search,
@@ -15,12 +17,29 @@ import {
   countAnimalsByLetter,
   filterAnimals,
 } from '../utils/catalogLogic';
+import {
+  buildAdMobFamiliesRequestConfig,
+  checkBrowseTimerAd,
+  createInitialAdState,
+  DEMO_INTERSTITIAL_ADS,
+  pickNextAdCreative,
+  record2048Loss,
+  recordAnimalViewed,
+  recordMemoryLoss,
+  recordRewardedAdCompleted,
+  type AdRuleState,
+  type InterstitialTriggerReason,
+  type RewardedAdGrantType,
+} from '../utils/adManager';
 import { MASCOT_MONKEY_IMAGE } from '../utils/mediaAssets';
 import { useOnlineStatus } from '../hooks/usePWAInstall';
 import { AnimalThumbnail } from './AnimalThumbnail';
 import { AnimalDetailView } from './AnimalDetailView';
 import { AboutModal } from './AboutModal';
 import { PWAInstallButton } from './PWAInstallButton';
+import { GamesHub } from './games/GamesHub';
+import { InterstitialAdModal } from './ads/InterstitialAdModal';
+import { RewardedAdModal } from './ads/RewardedAdModal';
 
 interface MainScreenProps {
   animals: Animal[];
@@ -52,12 +71,109 @@ export const MainScreen: React.FC<MainScreenProps> = ({
   const isOnline = useOnlineStatus();
 
   const PAGE_SIZE = 48;
+  const [activeTab, setActiveTab] = useState<'catalog' | 'games'>('catalog');
   const [selectedLetter, setSelectedLetter] = useState<string | null>('A');
   const [activeFilter, setActiveFilter] = useState<QuickFilterId>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [visibleLimit, setVisibleLimit] = useState(PAGE_SIZE);
   const [selectedAnimal, setSelectedAnimal] = useState<Animal | null>(null);
   const [showAbout, setShowAbout] = useState(false);
+
+  // Interstitial & Rewarded Ad Manager state (with 75s cooldown + Google Play Families G-rating)
+  const adStateRef = useRef<AdRuleState>(createInitialAdState());
+  const familiesAdConfig = useMemo(
+    () => buildAdMobFamiliesRequestConfig(profile?.age),
+    [profile?.age]
+  );
+  const [activeInterstitial, setActiveInterstitial] = useState<{
+    reason: InterstitialTriggerReason;
+    creativeIndex: number;
+  } | null>(null);
+  const [activeRewardedAd, setActiveRewardedAd] = useState<{
+    rewardType: RewardedAdGrantType;
+    creativeIndex: number;
+    onGranted: () => void;
+  } | null>(null);
+
+  const openInterstitial = useCallback((reason: InterstitialTriggerReason, adCount: number) => {
+    setActiveInterstitial({
+      reason,
+      creativeIndex: adCount,
+    });
+  }, []);
+
+  const handleCloseInterstitial = useCallback(() => {
+    const now = Date.now();
+    adStateRef.current = {
+      ...adStateRef.current,
+      lastAdTimestamp: now,
+      lastInterstitialShownAt: now,
+    };
+    setActiveInterstitial(null);
+  }, []);
+
+  const handleRequestRewardedAd = useCallback(
+    (rewardType: RewardedAdGrantType, onGranted: () => void) => {
+      const nextIndex =
+        adStateRef.current.totalAdsShown + adStateRef.current.totalRewardedAdsCompleted + 1;
+      setActiveRewardedAd({
+        rewardType,
+        creativeIndex: nextIndex,
+        onGranted,
+      });
+    },
+    []
+  );
+
+  const handleClaimRewardedAd = useCallback(() => {
+    if (!activeRewardedAd) return;
+    const grant = activeRewardedAd.onGranted;
+    adStateRef.current = recordRewardedAdCompleted(adStateRef.current, Date.now());
+    setActiveRewardedAd(null);
+    grant();
+  }, [activeRewardedAd]);
+
+  // Trigger interstitial after 4 minutes of browsing (respecting 75s cooldown)
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === 'hidden') return;
+      if (activeInterstitial || activeRewardedAd) return;
+      const check = checkBrowseTimerAd(adStateRef.current, Date.now());
+      adStateRef.current = check.nextState;
+      if (check.shouldShowAd && check.reason) {
+        openInterstitial(check.reason, check.nextState.totalAdsShown);
+      }
+    }, 15_000);
+    return () => window.clearInterval(interval);
+  }, [activeInterstitial, activeRewardedAd, openInterstitial]);
+
+  const handleSelectAnimal = useCallback(
+    (animal: Animal) => {
+      setSelectedAnimal(animal);
+      const res = recordAnimalViewed(adStateRef.current, Date.now());
+      adStateRef.current = res.nextState;
+      if (res.shouldShowAd && res.reason) {
+        openInterstitial(res.reason, res.nextState.totalAdsShown);
+      }
+    },
+    [openInterstitial]
+  );
+
+  const handleMemoryLoss = useCallback(() => {
+    const res = recordMemoryLoss(adStateRef.current, Date.now());
+    adStateRef.current = res.nextState;
+    if (res.shouldShowAd && res.reason) {
+      openInterstitial(res.reason, res.nextState.totalAdsShown);
+    }
+  }, [openInterstitial]);
+
+  const handle2048Loss = useCallback(() => {
+    const res = record2048Loss(adStateRef.current, Date.now());
+    adStateRef.current = res.nextState;
+    if (res.shouldShowAd && res.reason) {
+      openInterstitial(res.reason, res.nextState.totalAdsShown);
+    }
+  }, [openInterstitial]);
 
   useEffect(() => {
     setVisibleLimit(PAGE_SIZE);
@@ -118,21 +234,62 @@ export const MainScreen: React.FC<MainScreenProps> = ({
     <div className="min-h-dvh bg-[#F4FBF9] text-[#0B2A26]">
       {/* Compact Sticky Top App Bar (56px height — well within 15% mobile sticky cap) */}
       <header className="sticky top-0 z-30 border-b border-[#047857]/12 bg-white/92 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2.5 whitespace-nowrap shrink-0">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-1.5 px-2.5 sm:gap-6 sm:px-6 lg:px-8">
+          {/* Zone 1: Brand Wordmark */}
+          <button
+            type="button"
+            onClick={() => setActiveTab('catalog')}
+            className="flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-xl py-1 focus-visible:outline-2 focus-visible:outline-[#047857] sm:gap-2"
+          >
             <img
               src={MASCOT_MONKEY_IMAGE}
               alt="Animalls"
               referrerPolicy="no-referrer"
-              className="h-8 w-8 rounded-lg object-cover ring-1 ring-[#047857]/20"
+              className="h-7 w-7 rounded-lg object-cover ring-1 ring-[#047857]/20 sm:h-8 sm:w-8"
             />
-            <span className="font-display text-xl font-bold tracking-tight text-[#064E3B]">
+            <span className="font-display text-base font-bold tracking-tight text-[#064E3B] sm:text-xl">
               {t.appName}
             </span>
-          </div>
+          </button>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <div className="hidden sm:block">
+          {/* Zone 2: Primary Navigation (Catalog | Games) */}
+          <nav
+            aria-label="Navegação principal"
+            className="flex items-center gap-0.5 rounded-xl bg-[#ECFDF5] p-1 sm:gap-1"
+          >
+            <button
+              type="button"
+              onClick={() => setActiveTab('catalog')}
+              aria-current={activeTab === 'catalog' ? 'page' : undefined}
+              data-testid="nav-catalog-tab"
+              className={`inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors sm:px-3.5 sm:text-sm ${
+                activeTab === 'catalog'
+                  ? 'bg-[#047857] text-white shadow-xs'
+                  : 'text-[#2C4E49] hover:text-[#064E3B]'
+              }`}
+            >
+              <BookOpen className="hidden h-4 w-4 sm:block" aria-hidden="true" />
+              <span>{t.nav.catalog}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('games')}
+              aria-current={activeTab === 'games' ? 'page' : undefined}
+              data-testid="nav-games-tab"
+              className={`inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors sm:px-3.5 sm:text-sm ${
+                activeTab === 'games'
+                  ? 'bg-[#047857] text-white shadow-xs'
+                  : 'text-[#2C4E49] hover:text-[#064E3B]'
+              }`}
+            >
+              <Gamepad2 className="hidden h-4 w-4 sm:block" aria-hidden="true" />
+              <span>{t.nav.games}</span>
+            </button>
+          </nav>
+
+          {/* Zone 3: Secondary Actions (About + Profile) */}
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            <div className="hidden lg:block">
               <PWAInstallButton t={t} />
             </div>
 
@@ -140,20 +297,20 @@ export const MainScreen: React.FC<MainScreenProps> = ({
               type="button"
               onClick={() => setShowAbout(true)}
               aria-label={t.main.openAbout}
-              className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap shrink-0 rounded-xl px-3 py-2 text-sm font-medium text-[#2C4E49] transition-colors hover:bg-[#E7F5F2] hover:text-[#064E3B]"
+              className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center gap-1.5 whitespace-nowrap shrink-0 rounded-xl px-1.5 py-2 text-sm font-medium text-[#2C4E49] transition-colors hover:bg-[#E7F5F2] hover:text-[#064E3B] sm:min-h-[40px] sm:min-w-[40px] sm:px-3"
             >
               <Info className="h-4 w-4 text-[#0E7490]" aria-hidden="true" />
-              <span className="hidden xs:inline sm:inline">{t.main.openAbout}</span>
+              <span className="hidden md:inline">{t.main.openAbout}</span>
             </button>
 
             <button
               type="button"
               onClick={onEditProfile}
               aria-label={t.main.openProfile}
-              className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap shrink-0 rounded-xl bg-[#ECFDF5] px-3 py-2 text-sm font-semibold text-[#064E3B] transition-colors hover:bg-[#D1FAE5]"
+              className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center gap-1.5 whitespace-nowrap shrink-0 rounded-xl bg-[#ECFDF5] px-2 py-2 text-sm font-semibold text-[#064E3B] transition-colors hover:bg-[#D1FAE5] sm:min-h-[40px] sm:min-w-[40px] sm:px-3"
             >
               <UserCircle2 className="h-4 w-4 text-[#047857]" aria-hidden="true" />
-              <span className="max-w-[110px] truncate">
+              <span className="hidden max-w-[100px] truncate sm:inline">
                 {profile?.name || t.main.openProfile}
               </span>
             </button>
@@ -162,7 +319,11 @@ export const MainScreen: React.FC<MainScreenProps> = ({
       </header>
 
       {/* Main Content Container */}
-      <main className="mx-auto max-w-7xl px-4 pb-28 pt-5 sm:px-6 lg:px-8 lg:pt-7">
+      <main
+        className={`mx-auto max-w-7xl px-4 pt-5 sm:px-6 lg:px-8 lg:pt-7 ${
+          activeTab === 'catalog' ? 'pb-28' : 'pb-12'
+        }`}
+      >
         {/* Offline Banner (only shown if offline) */}
         {!isOnline && (
           <div
@@ -174,6 +335,16 @@ export const MainScreen: React.FC<MainScreenProps> = ({
           </div>
         )}
 
+        {activeTab === 'games' ? (
+          <GamesHub
+            animals={animals}
+            language={language}
+            onMemoryLoss={handleMemoryLoss}
+            on2048Loss={handle2048Loss}
+            onRequestRewardedAd={handleRequestRewardedAd}
+          />
+        ) : (
+          <>
         {/* Friendly Greeting + Quick Filters Bar */}
         <section className="mb-6">
           <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
@@ -328,7 +499,7 @@ export const MainScreen: React.FC<MainScreenProps> = ({
                     <li key={animal.id}>
                       <button
                         type="button"
-                        onClick={() => setSelectedAnimal(animal)}
+                        onClick={() => handleSelectAnimal(animal)}
                         className="group flex min-h-[76px] w-full items-center gap-3.5 rounded-2xl border border-[#047857]/12 bg-white p-3 text-left transition-all duration-150 hover:border-[#047857]/35 hover:shadow-sm active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-[#047857]"
                       >
                         <AnimalThumbnail animal={animal} language={language} size="sm" />
@@ -436,6 +607,8 @@ export const MainScreen: React.FC<MainScreenProps> = ({
             </div>
           )}
         </section>
+          </>
+        )}
 
         {/* Quiet Footer referencing Developer Carla Evelyn (no official contact) */}
         <footer className="mt-12 border-t border-[#047857]/10 pt-6 text-center text-xs text-[#456863]">
@@ -452,33 +625,35 @@ export const MainScreen: React.FC<MainScreenProps> = ({
         </footer>
       </main>
 
-      {/* Floating Search Bar in ergonomic bottom thumb zone with clean fade scrim */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-[#F4FBF9] via-[#F4FBF9]/92 to-transparent px-4 pb-3 pt-4 sm:pb-5">
-        <div className="pointer-events-auto mx-auto flex max-w-2xl items-center gap-2 rounded-2xl border border-[#047857]/20 bg-white/95 px-3.5 py-1 shadow-lg shadow-[#064E3B]/10 backdrop-blur-md">
-          <Search className="h-5 w-5 shrink-0 text-[#047857]" aria-hidden="true" />
-          <label htmlFor="floating-animal-search" className="sr-only">
-            {t.main.searchPlaceholder}
-          </label>
-          <input
-            id="floating-animal-search"
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={t.main.searchPlaceholder}
-            className="min-h-[44px] w-full bg-transparent text-sm text-[#0B2A26] placeholder:text-[#6B8B86] focus:outline-none sm:text-base"
-          />
-          {searchQuery.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery('')}
-              aria-label={t.main.clearSearch}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#456863] hover:bg-[#E7F5F2]"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
+      {/* Floating Search Bar in ergonomic bottom thumb zone (Catalog tab only) */}
+      {activeTab === 'catalog' && (
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-[#F4FBF9] via-[#F4FBF9]/92 to-transparent px-4 pb-3 pt-4 sm:pb-5">
+          <div className="pointer-events-auto mx-auto flex max-w-2xl items-center gap-2 rounded-2xl border border-[#047857]/20 bg-white/95 px-3.5 py-1 shadow-lg shadow-[#064E3B]/10 backdrop-blur-md">
+            <Search className="h-5 w-5 shrink-0 text-[#047857]" aria-hidden="true" />
+            <label htmlFor="floating-animal-search" className="sr-only">
+              {t.main.searchPlaceholder}
+            </label>
+            <input
+              id="floating-animal-search"
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={t.main.searchPlaceholder}
+              className="min-h-[44px] w-full bg-transparent text-sm text-[#0B2A26] placeholder:text-[#6B8B86] focus:outline-none sm:text-base"
+            />
+            {searchQuery.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label={t.main.clearSearch}
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#456863] hover:bg-[#E7F5F2]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Full Animal Description Modal / Sheet */}
       {selectedAnimal && (
@@ -500,6 +675,40 @@ export const MainScreen: React.FC<MainScreenProps> = ({
           onClose={() => setShowAbout(false)}
         />
       )}
+
+      {/* Interstitial Ad Modal (G-rated, 75s cooldown, Play Store Families Policy) */}
+      {activeInterstitial && (
+        <InterstitialAdModal
+          creative={pickNextAdCreative(
+            DEMO_INTERSTITIAL_ADS,
+            activeInterstitial.creativeIndex
+          )}
+          reason={activeInterstitial.reason}
+          language={language}
+          onClose={handleCloseInterstitial}
+        />
+      )}
+
+      {/* Optional Rewarded Ad Modal (+2 Memory chances / 1 extra 2048 move) */}
+      {activeRewardedAd && (
+        <RewardedAdModal
+          creative={pickNextAdCreative(
+            DEMO_INTERSTITIAL_ADS,
+            activeRewardedAd.creativeIndex
+          )}
+          rewardType={activeRewardedAd.rewardType}
+          language={language}
+          onClaimReward={handleClaimRewardedAd}
+          onCancel={() => setActiveRewardedAd(null)}
+        />
+      )}
+
+      {/* Hidden data attribute exposing verified Google Play Families AdMob config for diagnostics */}
+      <span
+        className="sr-only"
+        data-admob-rating={familiesAdConfig.maxAdContentRating}
+        data-families-compliant={String(familiesAdConfig.familiesPolicyCompliant)}
+      />
     </div>
   );
 };
